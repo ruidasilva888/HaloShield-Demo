@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HaloShield Demo</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Roboto:wght@300;400;700&display=swap');
+        :root { --background-color: #0c0c0f; --text-color: #e0e0e0; --gold-color: #FFD700; --gold-glow: rgba(255, 215, 0, 0.75); --card-bg: #1a1a1e; --border-color: #333; }
+        body { font-family: 'Roboto', sans-serif; background-color: var(--background-color); color: var(--text-color); margin: 0; display: flex; justify-content: center; align-items: center; height: 100vh; overflow: hidden; }
+        .phone-container { width: 375px; height: 812px; background-color: #000; border: 10px solid #222; border-radius: 40px; box-shadow: 0 0 40px rgba(0,0,0,0.8); position: relative; overflow: hidden; display: flex; flex-direction: column; }
+        .screen { display: none; flex-direction: column; align-items: center; padding: 20px; box-sizing: border-box; height: calc(100% - 60px); overflow-y: auto; background-color: var(--background-color); }
+        #welcomeScreen { display: flex; }
+        .header { text-align: center; margin-bottom: 20px; }
+        .header h1 { font-family: 'Orbitron', sans-serif; color: var(--gold-color); font-size: 24px; margin: 0; text-shadow: 0 0 10px var(--gold-glow); }
+        .header p { font-size: 14px; opacity: 0.8; }
+        .card { background-color: var(--card-bg); border-radius: 15px; padding: 20px; width: 90%; margin-bottom: 15px; border: 1px solid var(--border-color); text-align: center; }
+        .card h2 { font-family: 'Orbitron', sans-serif; margin-top: 0; color: var(--gold-color); }
+        button { background-color: var(--gold-color); color: #000; border: none; padding: 12px 20px; border-radius: 25px; font-family: 'Roboto', sans-serif; font-weight: 700; font-size: 16px; cursor: pointer; width: 100%; margin-top: 10px; transition: transform 0.2s, box-shadow 0.2s; }
+        button:hover { transform: scale(1.05); box-shadow: 0 0 15px var(--gold-glow); }
+        button:disabled { background-color: #555; color: #888; cursor: not-allowed; }
+        .wallet-balance { font-family: 'Orbitron', sans-serif; font-size: 48px; color: var(--gold-color); margin: 20px 0; text-shadow: 0 0 15px var(--gold-glow); }
+        .status { font-weight: bold; padding: 8px; border-radius: 8px; margin: 10px 0; }
+        .status.not-verified { color: #ff4d4d; }
+        .status.verified { color: #4dff4d; }
+        input[type="file"] { display: none; }
+        .file-upload-label { display: inline-block; padding: 12px 20px; background-color: #333; color: var(--text-color); border-radius: 25px; cursor: pointer; width: calc(100% - 40px); }
+        #file-name { margin-top: 10px; font-style: italic; opacity: 0.7; }
+        .logo-img { width: 150px; height: 150px; margin: 20px 0; }
+        .loader { border: 4px solid #f3f3f3; border-top: 4px solid var(--gold-color); border-radius: 50%; width: 30px; height: 30px; animation: spin 1s linear infinite; display: none; margin: 10px auto; }
+        .nav-bar { display: flex; justify-content: space-around; align-items: center; background-color: #111; height: 60px; border-top: 1px solid var(--border-color); width: 100%; }
+        .nav-item { cursor: pointer; text-align: center; color: #888; transition: color 0.2s; font-size: 14px; padding: 0 5px;}
+        .nav-item.active { color: var(--gold-color); }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+<div class="phone-container">
+    <!-- Welcome Screen -->
+    <div id="welcomeScreen" class="screen">
+        <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAYAAABS3GwHAAAAAXNSR0IArs4c6QAAIABJREFUeJzs3Xl8FNX9x/Hvq7t7k3Q2aZNMJiSSBEISQmggQggIIqIICq6IiLsu9gUV1xUURXFdHnBRQVAUFkSAlFBAQJNIQjYhITaZ9Gbv6/vjk+yZSSZkMmB6ft/PV9580s17kpm87+e5z4F4PA4EAoFAIBAIBAKBQCAQCAQCARUKgUAgEAgEAoFAIBAIBAKBQGAiQiAQCAQCgUAgEAgEAoFAIBgEBIFAIBAIBAKBQCAQCAQCYyAQCASCiYIX+fGPf1wdeuih1Re/+MXq3nvvVffee2+1c/vDH/5QXX755dWvfvWr6pRTTqneeecdL3l+6lOfqj71qU9V73//+9Xu73znO9WBD3yg+tKXvlT9+Mc/1nKx+vrXv1596lOfqt785jdr5ePnP/95deGFF1b73/+9+8Y3vlEtO/nkk6tvfetbNbw7H1wQCAQCgYAQCAQDAv/93/9dPXrppVW/+93vqu985ztV55xzTjXwwANX+2YQCC+//PLqxz/+sbrggguqSy+9tGpc1f/7v/+rDj/8cDXooIOqAw44oDrmmGOqd7zjHdWe++yzT1122WWV616/4oorqve///2qX/7yl+rf//73WvE466yzqgMOOKD6xS9+sfrbv/1b9eQnPxkMAoFAIAgIBAKBQCAYBPj+n/3sZ9X3vve96rbbblvtnMvPfvaz6lOf+lT1u9/9rvruu++q73znO9U3vvGNanM+cO31r3999c1vflOdd9551UknnVStc9V//ud/Vt/97nerrrvuumrY/PznP6/uu+8+9YY3vKE68sgjVduvv/aa6ta3vlWtXzV8+OGH1fve974aVj360Y+qE044ofr3f//36s4776xOP/30YBAIBAKCQCAQCASCgXhI4A8//HD1j//4j+rDH/5Qtdu//vWv1R/+4R/VC1/4QnXOOee0Q/b/8z//U/3pT3+qfv/736tDDjmkevPNN6sLL7ywvvWrX1V/+qd/Wv3sZz9rP39r9Z//+Z/Vl7/8ZXX55ZerK664ojrllFNqrO+//vWv1a9+9as64oADDjjgV3/913/Vne985xW8M5G2t73tbVW/+c1vVgcddFD16le/qgY30/7u13/91+qFF16ojjziiHr729+u/vVf/1V9/OMfr/04//3f/934f/zjH2v//i///M+qc5/7XHW5vB+EQCAQCAT6iQEQCAZBC/V3v/td9bu//Vv1j//4j+p//+///c+3vvWt6re//e1qt2nrrbfW8jJ79tprqwceeKD6xS9+Ub3tbW+rfvCDH7QeT/vtt1+9/e1vq8MPP7w6/PDDq3/7t3/V+nC54IILeq2rL33pSzU5L+2+++6r3/zmN9X973+/+uIXv1h96Ec/qnbbbbdaD9fNN9/ceiwvv/xy9c9//rN6//vfrw65V//nP/+pbr/99mrfPjIICAQCAYLADICAYDAgqf/qV7+qPvGJT1R///d/V6cccshqu1Uj/O1vf1vdcMMNNVz14x//uDrnnHNW1z/3uc9VF110UbV/Nf/u3/1b/c//+T/V/e9/f82g9p//+Z/Vf//3f1d//ud/1n5e98kPf/jD6n/+539WRxxxhNrcr7jiimqv3/GOd1Q/9KEPVT/60Y/qnXfeqZ5++umqa8sHH3xQ/fVf/1WdeeaZ1Yorrvj6L/7f3/jGN6rbb7+9+u///u/Vz3/+cxwQCASCQYAQCATGzwAIBIMCFq4QCASCP+fFQQgc+RkAggGBF2rFQQgE/q/Ahf8l/O+BAgQCgQAGZgAEmhW4y/v973+vXvjCF6rvfe971SWXXFKdcMIJVfr+o+kQCASC/yoGQAABgS+e6/9X3v6K3/zmN7VcPPvss1d/FwoEAoFAwH+L/L/yA0AgEAgEAoFAIBAIBAKBQCAQCAQCYyAQCAT+f4F4/wZ7e5P/28kMAAAAAElFTkSuQmCC" alt="HaloShield Logo" class="logo-img">
+        <div class="header">
+            <h1>HaloShield</h1>
+            <p>Your AI Soul Companion for Life & Finance</p>
+        </div>
+        <div class="card">
+            <h2>XPRIZE Demo</h2>
+            <p>This interactive prototype showcases key features of the HaloShield platform.</p>
+            <button onclick="showScreen('verifyIdScreen')">Begin Demo</button>
+        </div>
+    </div>
+
+    <!-- Verify ID Screen -->
+    <div id="verifyIdScreen" class="screen">
+        <div class="header">
+            <h1>Identity Verification</h1>
+            <p id="verificationStatus" class="status not-verified">Status: Not Verified</p>
+        </div>
+        <div class="card">
+            <h2>Verify Your Identity</h2>
+            <p>Upload a government-issued ID to unlock secure features.</p>
+            <label for="id-upload" class="file-upload-label">Select ID Document</label>
+            <input type="file" id="id-upload" onchange="displayFileName()">
+            <p id="file-name">No file selected.</p>
+            <div id="verifyLoader" class="loader"></div>
+            <button id="verifyBtn" onclick="simulateVerification()" disabled>Verify Now</button>
+        </div>
+    </div>
+
+    <!-- Wallet Screen -->
+    <div id="walletScreen" class="screen">
+        <div class="header">
+            <h1>Digital Wallet</h1>
+        </div>
+        <div class="card">
+            <h2>Current Balance</h2>
+            <div id="walletBalance" class="wallet-balance">$0.00</div>
+            <p>Add funds from your linked bank account.</p>
+            <div id="addFundsLoader" class="loader"></div>
+            <button id="addFundsBtn" onclick="addFunds()">Add $100.00 (Simulated)</button>
+        </div>
+    </div>
+
+    <!-- Restaurant Screen -->
+    <div id="restaurantScreen" class="screen">
+        <div class="header">
+            <h1>Marketplace</h1>
+        </div>
+        <div class="card">
+            <h2>Rei Do Churrasco</h2>
+            <p>Simulated Restaurant Payment</p>
+            <h3>Total: $25.00</h3>
+            <div id="payLoader" class="loader"></div>
+            <button id="payBtn" onclick="makePayment(25)">Pay $25.00</button>
+        </div>
+    </div>
+
+    <!-- Navigation Bar -->
+    <div class="nav-bar">
+        <div class="nav-item" id="nav-welcome" onclick="showScreen('welcomeScreen')">Home</div>
+        <div class="nav-item" id="nav-verify" onclick="showScreen('verifyIdScreen')">Verify ID</div>
+        <div class="nav-item" id="nav-wallet" onclick="showScreen('walletScreen')">Wallet</div>
+        <div class="nav-item" id="nav-restaurant" onclick="showScreen('restaurantScreen')">Pay</div>
+    </div>
+</div>
+
+<script>
+    let walletBalance = 0.00;
+    let isVerified = false;
+    let currentScreen = 'welcomeScreen';
+
+    function showScreen(screenId) {
+        if (!isVerified && (screenId === 'walletScreen' || screenId === 'restaurantScreen')) {
+            alert('Please verify your identity first to access the wallet and the marketplace.');
+            return;
+        }
+        document.querySelectorAll('.screen').forEach(s => s.style.display = 'none');
+        document.getElementById(screenId).style.display = 'flex';
+        
+        document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+        
+        let navId = `nav-${screenId.replace('Screen', '')}`;
+        const activeNavItem = document.getElementById(navId);
+        if(activeNavItem) {
+            activeNavItem.classList.add('active');
+        }
+        currentScreen = screenId;
+    }
+
+    function displayFileName() {
+        const fileInput = document.getElementById('id-upload');
+        const fileNameDisplay = document.getElementById('file-name');
+        const verifyBtn = document.getElementById('verifyBtn');
+        if (fileInput.files.length > 0) {
+            fileNameDisplay.textContent = fileInput.files[0].name;
+            verifyBtn.disabled = false;
+        }
+    }
+
+    function simulateVerification() {
+        const verifyBtn = document.getElementById('verifyBtn');
+        const loader = document.getElementById('verifyLoader');
+        const status = document.getElementById('verificationStatus');
+
+        verifyBtn.disabled = true;
+        loader.style.display = 'block';
+
+        setTimeout(() => {
+            isVerified = true;
+            loader.style.display = 'none';
+            status.textContent = 'Status: Verified';
+            status.classList.remove('not-verified');
+            status.classList.add('verified');
+            alert('Identity Verified! You can now access your Wallet and the Marketplace.');
+            showScreen('walletScreen');
+        }, 2000);
+    }
+
+    function addFunds() {
+        const addFundsBtn = document.getElementById('addFundsBtn');
+        const loader = document.getElementById('addFundsLoader');
+
+        addFundsBtn.disabled = true;
+        loader.style.display = 'block';
+
+        setTimeout(() => {
+            walletBalance += 100;
+            document.getElementById('walletBalance').textContent = `$${walletBalance.toFixed(2)}`;
+            loader.style.display = 'none';
+            addFundsBtn.disabled = false;
+            alert('Transaction successful! $100.00 added to your wallet.');
+        }, 1500);
+    }
+
+    function makePayment(amount) {
+        if (walletBalance < amount) {
+            alert('Insufficient funds! Please add more funds to your wallet.');
+            return;
+        }
+        
+        const payBtn = document.getElementById('payBtn');
+        const loader = document.getElementById('payLoader');
+
+        payBtn.disabled = true;
+        loader.style.display = 'block';
+
+        setTimeout(() => {
+            walletBalance -= amount;
+            document.getElementById('walletBalance').textContent = `$${walletBalance.toFixed(2)}`;
+            loader.style.display = 'none';
+            payBtn.disabled = false;
+            alert(`Payment of $${amount.toFixed(2)} to Rei Do Churrasco successful!`);
+            showScreen('walletScreen');
+        }, 2000);
+    }
+    
+    document.addEventListener('DOMContentLoaded', () => {
+        showScreen('welcomeScreen');
+    });
+</script>
+</body>
+</html>
+
